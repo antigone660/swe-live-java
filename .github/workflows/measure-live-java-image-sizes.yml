@@ -1,0 +1,209 @@
+name: measure-live-java-image-sizes
+on:
+  workflow_dispatch:
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Measure manifests
+        run: |
+          cat > images.txt <<'EOF'
+microsoft__playwright-java-1817	starryzhang/sweb.eval.x86_64.microsoft_1776_playwright-java-1817
+opentripplanner__OpenTripPlanner-6732	starryzhang/sweb.eval.x86_64.opentripplanner_1776_opentripplanner-6732
+apple__pkl-1165	starryzhang/sweb.eval.x86_64.apple_1776_pkl-1165
+alibaba__nacos-13650	starryzhang/sweb.eval.x86_64.alibaba_1776_nacos-13650
+wiremock__wiremock-3130	starryzhang/sweb.eval.x86_64.wiremock_1776_wiremock-3130
+OpenAPITools__openapi-generator-21579	starryzhang/sweb.eval.x86_64.openapitools_1776_openapi-generator-21579
+diffplug__spotless-2520	starryzhang/sweb.eval.x86_64.diffplug_1776_spotless-2520
+AutoMQ__automq-2699	starryzhang/sweb.eval.x86_64.automq_1776_automq-2699
+springdoc__springdoc-openapi-3051	starryzhang/sweb.eval.x86_64.springdoc_1776_springdoc-openapi-3051
+OpenAPITools__openapi-generator-21734	starryzhang/sweb.eval.x86_64.openapitools_1776_openapi-generator-21734
+OpenLiberty__open-liberty-32198	starryzhang/sweb.eval.x86_64.openliberty_1776_open-liberty-32198
+strimzi__strimzi-kafka-operator-11510	starryzhang/sweb.eval.x86_64.strimzi_1776_strimzi-kafka-operator-11510
+apache__accumulo-5763	starryzhang/sweb.eval.x86_64.apache_1776_accumulo-5763
+portfolio-performance__portfolio-4899	starryzhang/sweb.eval.x86_64.portfolio-performance_1776_portfolio-4899
+apache__inlong-11946	starryzhang/sweb.eval.x86_64.apache_1776_inlong-11946
+junit-team__junit-framework-4778	starryzhang/sweb.eval.x86_64.junit-team_1776_junit-framework-4778
+TeamNewPipe__NewPipeExtractor-1302	starryzhang/sweb.eval.x86_64.teamnewpipe_1776_newpipeextractor-1302
+OpenLineage__OpenLineage-3921	starryzhang/sweb.eval.x86_64.openlineage_1776_openlineage-3921
+openhab__openhab-addons-19118	starryzhang/sweb.eval.x86_64.openhab_1776_openhab-addons-19118
+apple__pkl-1126	starryzhang/sweb.eval.x86_64.apple_1776_pkl-1126
+stleary__JSON-java-995	starryzhang/sweb.eval.x86_64.stleary_1776_json-java-995
+javaparser__javaparser-4792	starryzhang/sweb.eval.x86_64.javaparser_1776_javaparser-4792
+apache__inlong-11947	starryzhang/sweb.eval.x86_64.apache_1776_inlong-11947
+kestra-io__kestra-10698	starryzhang/sweb.eval.x86_64.kestra-io_1776_kestra-10698
+gitlab4j__gitlab4j-api-1266	starryzhang/sweb.eval.x86_64.gitlab4j_1776_gitlab4j-api-1266
+gwtproject__gwt-10153	starryzhang/sweb.eval.x86_64.gwtproject_1776_gwt-10153
+keycloak__keycloak-40685	starryzhang/sweb.eval.x86_64.keycloak_1776_keycloak-40685
+line__armeria-6325	starryzhang/sweb.eval.x86_64.line_1776_armeria-6325
+apache__pinot-16271	starryzhang/sweb.eval.x86_64.apache_1776_pinot-16271
+quarkusio__quarkus-49065	starryzhang/sweb.eval.x86_64.quarkusio_1776_quarkus-49065
+micrometer-metrics__micrometer-6593	starryzhang/sweb.eval.x86_64.micrometer-metrics_1776_micrometer-6593
+gwtproject__gwt-10054	starryzhang/sweb.eval.x86_64.gwtproject_1776_gwt-10054
+apple__pkl-1187	starryzhang/sweb.eval.x86_64.apple_1776_pkl-1187
+AntennaPod__AntennaPod-7755	starryzhang/sweb.eval.x86_64.antennapod_1776_antennapod-7755
+apache__jena-3324	starryzhang/sweb.eval.x86_64.apache_1776_jena-3324
+OpenLiberty__open-liberty-32404	starryzhang/sweb.eval.x86_64.openliberty_1776_open-liberty-32404
+vavr-io__vavr-3045	starryzhang/sweb.eval.x86_64.vavr-io_1776_vavr-3045
+alibaba__nacos-13539	starryzhang/sweb.eval.x86_64.alibaba_1776_nacos-13539
+portfolio-performance__portfolio-4844	starryzhang/sweb.eval.x86_64.portfolio-performance_1776_portfolio-4844
+junit-team__junit-framework-4700	starryzhang/sweb.eval.x86_64.junit-team_1776_junit-framework-4700
+primefaces__primefaces-14032	starryzhang/sweb.eval.x86_64.primefaces_1776_primefaces-14032
+apache__incubator-seata-7482	starryzhang/sweb.eval.x86_64.apache_1776_incubator-seata-7482
+spring-projects__spring-data-elasticsearch-3143	starryzhang/sweb.eval.x86_64.spring-projects_1776_spring-data-elasticsearch-3143
+quarkusio__quarkus-48907	starryzhang/sweb.eval.x86_64.quarkusio_1776_quarkus-48907
+apache__pinot-16421	starryzhang/sweb.eval.x86_64.apache_1776_pinot-16421
+Minestom__Minestom-2896	starryzhang/sweb.eval.x86_64.minestom_1776_minestom-2896
+hyperledger__besu-8929	starryzhang/sweb.eval.x86_64.hyperledger_1776_besu-8929
+mapstruct__mapstruct-3908	starryzhang/sweb.eval.x86_64.mapstruct_1776_mapstruct-3908
+jacoco__jacoco-1940	starryzhang/sweb.eval.x86_64.jacoco_1776_jacoco-1940
+junit-team__junit-framework-4819	starryzhang/sweb.eval.x86_64.junit-team_1776_junit-framework-4819
+microsoft__playwright-java-1825	starryzhang/sweb.eval.x86_64.microsoft_1776_playwright-java-1825
+junit-team__junit-framework-4718	starryzhang/sweb.eval.x86_64.junit-team_1776_junit-framework-4718
+apache__lucene-14932	starryzhang/sweb.eval.x86_64.apache_1776_lucene-14932
+opentripplanner__OpenTripPlanner-6770	starryzhang/sweb.eval.x86_64.opentripplanner_1776_opentripplanner-6770
+quarkusio__quarkus-49661	starryzhang/sweb.eval.x86_64.quarkusio_1776_quarkus-49661
+helidon-io__helidon-11434	starryzhang/sweb.eval.x86_64.helidon-io_1776_helidon-11434
+opendataloader-project__opendataloader-pdf-383	starryzhang/sweb.eval.x86_64.opendataloader-project_1776_opendataloader-pdf-383
+floci-io__floci-352	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-352
+LFDT-web3j__web3j-2254	starryzhang/sweb.eval.x86_64.lfdt-web3j_1776_web3j-2254
+apache__rocketmq-9778	starryzhang/sweb.eval.x86_64.apache_1776_rocketmq-9778
+spring-projects__spring-boot-50119	starryzhang/sweb.eval.x86_64.spring-projects_1776_spring-boot-50119
+floci-io__floci-54	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-54
+spring-projects__spring-framework-36550	starryzhang/sweb.eval.x86_64.spring-projects_1776_spring-framework-36550
+magefree__mage-14628	starryzhang/sweb.eval.x86_64.magefree_1776_mage-14628
+smithy-lang__smithy-3058	starryzhang/sweb.eval.x86_64.smithy-lang_1776_smithy-3058
+langchain4j__langchain4j-4890	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-4890
+jetty__jetty.project-14652	starryzhang/sweb.eval.x86_64.jetty_1776_jetty.project-14652
+floci-io__floci-463	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-463
+floci-io__floci-248	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-248
+floci-io__floci-57	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-57
+grpc__grpc-java-12735	starryzhang/sweb.eval.x86_64.grpc_1776_grpc-java-12735
+floci-io__floci-88	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-88
+spring-projects__spring-framework-35808	starryzhang/sweb.eval.x86_64.spring-projects_1776_spring-framework-35808
+floci-io__floci-309	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-309
+strimzi__strimzi-kafka-operator-12590	starryzhang/sweb.eval.x86_64.strimzi_1776_strimzi-kafka-operator-12590
+langchain4j__langchain4j-4809	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-4809
+alibaba__nacos-14917	starryzhang/sweb.eval.x86_64.alibaba_1776_nacos-14917
+langchain4j__langchain4j-4847	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-4847
+mc1arke__sonarqube-community-branch-plugin-1221	starryzhang/sweb.eval.x86_64.mc1arke_1776_sonarqube-community-branch-plugin-1221
+apache__shardingsphere-38622	starryzhang/sweb.eval.x86_64.apache_1776_shardingsphere-38622
+openrewrite__rewrite-7286	starryzhang/sweb.eval.x86_64.openrewrite_1776_rewrite-7286
+floci-io__floci-112	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-112
+jetty__jetty.project-14748	starryzhang/sweb.eval.x86_64.jetty_1776_jetty.project-14748
+open-telemetry__opentelemetry-java-instrumentation-16697	starryzhang/sweb.eval.x86_64.open-telemetry_1776_opentelemetry-java-instrumentation-16697
+langchain4j__langchain4j-4734	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-4734
+helidon-io__helidon-11386	starryzhang/sweb.eval.x86_64.helidon-io_1776_helidon-11386
+checkstyle__checkstyle-19487	starryzhang/sweb.eval.x86_64.checkstyle_1776_checkstyle-19487
+floci-io__floci-164	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-164
+floci-io__floci-26	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-26
+openrewrite__rewrite-7287	starryzhang/sweb.eval.x86_64.openrewrite_1776_rewrite-7287
+openrewrite__rewrite-7413	starryzhang/sweb.eval.x86_64.openrewrite_1776_rewrite-7413
+kestra-io__kestra-15267	starryzhang/sweb.eval.x86_64.kestra-io_1776_kestra-15267
+alibaba__nacos-14778	starryzhang/sweb.eval.x86_64.alibaba_1776_nacos-14778
+langchain4j__langchain4j-4872	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-4872
+floci-io__floci-153	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-153
+floci-io__floci-420	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-420
+floci-io__floci-210	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-210
+langchain4j__langchain4j-4876	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-4876
+smithy-lang__smithy-3038	starryzhang/sweb.eval.x86_64.smithy-lang_1776_smithy-3038
+helidon-io__helidon-11407	starryzhang/sweb.eval.x86_64.helidon-io_1776_helidon-11407
+opendataloader-project__opendataloader-pdf-386	starryzhang/sweb.eval.x86_64.opendataloader-project_1776_opendataloader-pdf-386
+spring-projects__spring-security-18938	starryzhang/sweb.eval.x86_64.spring-projects_1776_spring-security-18938
+FasterXML__jackson-databind-5837	starryzhang/sweb.eval.x86_64.fasterxml_1776_jackson-databind-5837
+floci-io__floci-299	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-299
+magefree__mage-14755	starryzhang/sweb.eval.x86_64.magefree_1776_mage-14755
+iflytek__skillhub-253	starryzhang/sweb.eval.x86_64.iflytek_1776_skillhub-253
+sofastack__sofa-jraft-1249	starryzhang/sweb.eval.x86_64.sofastack_1776_sofa-jraft-1249
+FasterXML__jackson-databind-5928	starryzhang/sweb.eval.x86_64.fasterxml_1776_jackson-databind-5928
+magefree__mage-14655	starryzhang/sweb.eval.x86_64.magefree_1776_mage-14655
+agentscope-ai__agentscope-java-2257	starryzhang/sweb.eval.x86_64.agentscope-ai_1776_agentscope-java-2257
+agentscope-ai__agentscope-java-2260	starryzhang/sweb.eval.x86_64.agentscope-ai_1776_agentscope-java-2260
+langchain4j__langchain4j-5806	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5806
+langchain4j__langchain4j-5799	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5799
+btraceio__btrace-898	starryzhang/sweb.eval.x86_64.btraceio_1776_btrace-898
+floci-io__floci-1908	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-1908
+apache__rocketmq-10573	starryzhang/sweb.eval.x86_64.apache_1776_rocketmq-10573
+floci-io__floci-1895	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-1895
+langchain4j__langchain4j-5807	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5807
+langchain4j__langchain4j-5809	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5809
+apache__parquet-java-3642	starryzhang/sweb.eval.x86_64.apache_1776_parquet-java-3642
+apache__parquet-java-3638	starryzhang/sweb.eval.x86_64.apache_1776_parquet-java-3638
+langchain4j__langchain4j-5850	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5850
+apache__parquet-java-3645	starryzhang/sweb.eval.x86_64.apache_1776_parquet-java-3645
+langchain4j__langchain4j-5790	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5790
+langchain4j__langchain4j-5792	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5792
+langchain4j__langchain4j-5788	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5788
+langchain4j__langchain4j-5864	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5864
+langchain4j__langchain4j-5847	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5847
+langchain4j__langchain4j-5861	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5861
+apache__shardingsphere-39137	starryzhang/sweb.eval.x86_64.apache_1776_shardingsphere-39137
+apache__rocketmq-10614	starryzhang/sweb.eval.x86_64.apache_1776_rocketmq-10614
+apache__rocketmq-10662	starryzhang/sweb.eval.x86_64.apache_1776_rocketmq-10662
+langchain4j__langchain4j-5817	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5817
+btraceio__btrace-910	starryzhang/sweb.eval.x86_64.btraceio_1776_btrace-910
+floci-io__floci-2031	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-2031
+langchain4j__langchain4j-5869	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5869
+langchain4j__langchain4j-5848	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5848
+apache__paimon-8536	starryzhang/sweb.eval.x86_64.apache_1776_paimon-8536
+floci-io__floci-1931	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-1931
+apache__shardingsphere-39104	starryzhang/sweb.eval.x86_64.apache_1776_shardingsphere-39104
+apache__shardingsphere-39237	starryzhang/sweb.eval.x86_64.apache_1776_shardingsphere-39237
+floci-io__floci-2015	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-2015
+floci-io__floci-1932	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-1932
+apache__parquet-java-3669	starryzhang/sweb.eval.x86_64.apache_1776_parquet-java-3669
+agentscope-ai__agentscope-java-2343	starryzhang/sweb.eval.x86_64.agentscope-ai_1776_agentscope-java-2343
+langchain4j__langchain4j-5755	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5755
+apache__shardingsphere-39126	starryzhang/sweb.eval.x86_64.apache_1776_shardingsphere-39126
+agentscope-ai__agentscope-java-2189	starryzhang/sweb.eval.x86_64.agentscope-ai_1776_agentscope-java-2189
+langchain4j__langchain4j-5757	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5757
+langchain4j__langchain4j-5752	starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5752
+btraceio__btrace-899	starryzhang/sweb.eval.x86_64.btraceio_1776_btrace-899
+floci-io__floci-1838	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-1838
+floci-io__floci-1837	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-1837
+btraceio__btrace-897	starryzhang/sweb.eval.x86_64.btraceio_1776_btrace-897
+apache__shardingsphere-39072	starryzhang/sweb.eval.x86_64.apache_1776_shardingsphere-39072
+agentscope-ai__agentscope-java-2232	starryzhang/sweb.eval.x86_64.agentscope-ai_1776_agentscope-java-2232
+apache__paimon-8874	starryzhang/sweb.eval.x86_64.apache_1776_paimon-8874
+floci-io__floci-1870	starryzhang/sweb.eval.x86_64.floci-io_1776_floci-1870
+btraceio__btrace-895	starryzhang/sweb.eval.x86_64.btraceio_1776_btrace-895
+btraceio__btrace-894	starryzhang/sweb.eval.x86_64.btraceio_1776_btrace-894
+EOF
+          cat > measure.py <<'PY'
+import csv, json, subprocess, sys, time
+rows = []
+for line in sys.stdin.read().splitlines():
+    if not line.strip():
+        continue
+    iid, img = line.split("\t", 1)
+    size_mb = None
+    for attempt in range(3):
+        p = subprocess.run(["docker", "manifest", "inspect", img], capture_output=True, text=True)
+        if p.returncode == 0:
+            try:
+                data = json.loads(p.stdout)
+                if isinstance(data, list):
+                    cand = [m for m in data if m.get("platform", {}).get("architecture") == "amd64"]
+                    data = cand[0] if cand else data[0]
+                layers = data.get("layers", [])
+                size_mb = round(sum(l.get("size", 0) for l in layers) / 1024 / 1024, 1)
+            except Exception as e:
+                print("parse error", img, e, file=sys.stderr)
+            break
+        time.sleep(3)
+    if size_mb is None:
+        print("FAILED", img, p.stderr[-200:], file=sys.stderr)
+    rows.append([iid, img, size_mb])
+w = csv.writer(sys.stdout)
+w.writerow(["instance_id", "docker_image", "manifest_size_mb"])
+w.writerows(rows)
+PY
+          python3 measure.py < images.txt > image_sizes.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-sizes
+          path: image_sizes.csv
+      - name: Summary
+        run: |
+          head -n 20 image_sizes.csv
