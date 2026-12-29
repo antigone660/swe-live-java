@@ -1,0 +1,39 @@
+name: fetch-live-java-repos-extra-v3
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download repo archives
+        run: |
+          mkdir -p repos
+          curl -fsSL --retry 3 -o repos/btraceio__btrace-895.tar.gz 'https://github.com/btraceio/btrace/archive/1ab2f04818b86f9e80be8fe677439cc92fc4cddb.tar.gz'
+          curl -fsSL --retry 3 -o repos/hyperledger__besu-8929.tar.gz 'https://github.com/hyperledger/besu/archive/237f343878021754c5a608473fb5e7281b1ddb4b.tar.gz'
+          curl -fsSL --retry 3 -o repos/smithy-lang__smithy-3058.tar.gz 'https://github.com/smithy-lang/smithy/archive/524ebb79de59acf640172f97317af8554e7e3184.tar.gz'
+          curl -fsSL --retry 3 -o repos/helidon-io__helidon-11407.tar.gz 'https://github.com/helidon-io/helidon/archive/aff46347f81e2d7ba9043071e641a0d6f0a3fb83.tar.gz'
+          curl -fsSL --retry 3 -o repos/micrometer-metrics__micrometer-6593.tar.gz 'https://github.com/micrometer-metrics/micrometer/archive/2b299a8ce4646fd462359c9b280f9d4e4cb05108.tar.gz'
+          curl -fsSL --retry 3 -o repos/checkstyle__checkstyle-19487.tar.gz 'https://github.com/checkstyle/checkstyle/archive/b96d1c39a1a10dfe0b37f2fa280b8fff0b87ce76.tar.gz'
+          curl -fsSL --retry 3 -o repos/gwtproject__gwt-10153.tar.gz 'https://github.com/gwtproject/gwt/archive/991b3bec9fb63da625e2249ee78e91f97f54acda.tar.gz'
+          curl -fsSL --retry 3 -o repos/iflytek__skillhub-253.tar.gz 'https://github.com/iflytek/skillhub/archive/010c1a4e4658139890bf9c34121300a120b3539d.tar.gz'
+          curl -fsSL --retry 3 -o repos/apache__paimon-8536.tar.gz 'https://github.com/apache/paimon/archive/aef812111e4e04079be624c52d895fcc27431e01.tar.gz'
+      - name: Pack
+        run: |
+          tar -czf swe-live-repos-extra-v3.tar.gz repos
+          sha256sum swe-live-repos-extra-v3.tar.gz > swe-live-repos-extra-v3.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swe-live-repos-extra-v3
+          path: |
+            swe-live-repos-extra-v3.tar.gz
+            swe-live-repos-extra-v3.tar.gz.sha256
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: swe-live-repos-extra-v3-v3
+          files: |
+            swe-live-repos-extra-v3.tar.gz
+            swe-live-repos-extra-v3.tar.gz.sha256
