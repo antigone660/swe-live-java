@@ -1,0 +1,87 @@
+name: pull-live-java-images
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view swe-live-java-images --repo ${{ github.repository }} >/dev/null 2>&1 || \
+            gh release create swe-live-java-images --repo ${{ github.repository }} --title "SWE-bench-Live Java images" --notes "20 images for Java eval"
+  pull:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - prefix: 01-alibaba__nacos-13650
+            image: starryzhang/sweb.eval.x86_64.alibaba_1776_nacos-13650
+          - prefix: 02-keycloak__keycloak-40685
+            image: starryzhang/sweb.eval.x86_64.keycloak_1776_keycloak-40685
+          - prefix: 03-microsoft__playwright-java-1817
+            image: starryzhang/sweb.eval.x86_64.microsoft_1776_playwright-java-1817
+          - prefix: 04-btraceio__btrace-910
+            image: starryzhang/sweb.eval.x86_64.btraceio_1776_btrace-910
+          - prefix: 05-btraceio__btrace-899
+            image: starryzhang/sweb.eval.x86_64.btraceio_1776_btrace-899
+          - prefix: 06-langchain4j__langchain4j-5847
+            image: starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-5847
+          - prefix: 07-OpenAPITools__openapi-generator-21579
+            image: starryzhang/sweb.eval.x86_64.openapitools_1776_openapi-generator-21579
+          - prefix: 08-kestra-io__kestra-15267
+            image: starryzhang/sweb.eval.x86_64.kestra-io_1776_kestra-15267
+          - prefix: 09-apache__rocketmq-10573
+            image: starryzhang/sweb.eval.x86_64.apache_1776_rocketmq-10573
+          - prefix: 10-AntennaPod__AntennaPod-7755
+            image: starryzhang/sweb.eval.x86_64.antennapod_1776_antennapod-7755
+          - prefix: 11-LFDT-web3j__web3j-2254
+            image: starryzhang/sweb.eval.x86_64.lfdt-web3j_1776_web3j-2254
+          - prefix: 12-strimzi__strimzi-kafka-operator-12590
+            image: starryzhang/sweb.eval.x86_64.strimzi_1776_strimzi-kafka-operator-12590
+          - prefix: 13-apache__rocketmq-10614
+            image: starryzhang/sweb.eval.x86_64.apache_1776_rocketmq-10614
+          - prefix: 14-apache__accumulo-5763
+            image: starryzhang/sweb.eval.x86_64.apache_1776_accumulo-5763
+          - prefix: 15-strimzi__strimzi-kafka-operator-11510
+            image: starryzhang/sweb.eval.x86_64.strimzi_1776_strimzi-kafka-operator-11510
+          - prefix: 16-floci-io__floci-54
+            image: starryzhang/sweb.eval.x86_64.floci-io_1776_floci-54
+          - prefix: 17-OpenLiberty__open-liberty-32198
+            image: starryzhang/sweb.eval.x86_64.openliberty_1776_open-liberty-32198
+          - prefix: 18-floci-io__floci-57
+            image: starryzhang/sweb.eval.x86_64.floci-io_1776_floci-57
+          - prefix: 19-langchain4j__langchain4j-4876
+            image: starryzhang/sweb.eval.x86_64.langchain4j_1776_langchain4j-4876
+          - prefix: 20-alibaba__nacos-13539
+            image: starryzhang/sweb.eval.x86_64.alibaba_1776_nacos-13539
+    steps:
+      - name: Pull and pack
+        env:
+          IMAGE: ${{ matrix.image }}
+          PREFIX: ${{ matrix.prefix }}
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$IMAGE"
+          mkdir -p out
+          docker save "$IMAGE" | gzip -1 | split -b 1900M - "out/${PREFIX}.tar.gz.part-"
+          cd out && sha256sum "${PREFIX}".tar.gz.part-* > "${PREFIX}.sha256"
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREFIX: ${{ matrix.prefix }}
+        run: |
+          set -euo pipefail
+          for f in out/${PREFIX}.tar.gz.part-* out/${PREFIX}.sha256; do
+            for i in 1 2 3; do
+              gh release upload swe-live-java-images "$f" --repo ${{ github.repository }} --clobber && break
+              sleep 10
+            done
+          done
