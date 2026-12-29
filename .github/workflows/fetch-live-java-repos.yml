@@ -1,0 +1,50 @@
+name: fetch-live-java-repos
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download repo archives
+        run: |
+          mkdir -p repos
+          curl -fsSL --retry 3 -o repos/alibaba__nacos-13650.tar.gz 'https://github.com/alibaba/nacos/archive/42193319df6878a07495b13611cd88860e98a9cc.tar.gz'
+          curl -fsSL --retry 3 -o repos/keycloak__keycloak-40685.tar.gz 'https://github.com/keycloak/keycloak/archive/f8ed0f9a5db105cb037c4aab5107b6a897aab9c1.tar.gz'
+          curl -fsSL --retry 3 -o repos/microsoft__playwright-java-1817.tar.gz 'https://github.com/microsoft/playwright-java/archive/9df2165e936a7c58c4cac7ada2a4f2ff9808c6fa.tar.gz'
+          curl -fsSL --retry 3 -o repos/btraceio__btrace-910.tar.gz 'https://github.com/btraceio/btrace/archive/f8a66a343a14a9279b2b2c47b5ada1cf33fb7934.tar.gz'
+          curl -fsSL --retry 3 -o repos/btraceio__btrace-899.tar.gz 'https://github.com/btraceio/btrace/archive/06d29f2120cca1e35ff07c1d97be192e41b20c5e.tar.gz'
+          curl -fsSL --retry 3 -o repos/langchain4j__langchain4j-5847.tar.gz 'https://github.com/langchain4j/langchain4j/archive/1da7e9cba39b5cfb9284e941d3d5fee5917b8d39.tar.gz'
+          curl -fsSL --retry 3 -o repos/OpenAPITools__openapi-generator-21579.tar.gz 'https://github.com/OpenAPITools/openapi-generator/archive/f632ab7977a82b0dbdcd17324e3659bdbbfb1a35.tar.gz'
+          curl -fsSL --retry 3 -o repos/kestra-io__kestra-15267.tar.gz 'https://github.com/kestra-io/kestra/archive/562c9f4a33af56cd3767805bdd2507d5cc887354.tar.gz'
+          curl -fsSL --retry 3 -o repos/apache__rocketmq-10573.tar.gz 'https://github.com/apache/rocketmq/archive/8242c1e9d223c33b68fe1c66d129e83e86f5eba0.tar.gz'
+          curl -fsSL --retry 3 -o repos/AntennaPod__AntennaPod-7755.tar.gz 'https://github.com/AntennaPod/AntennaPod/archive/e3b587ae55b1ddd2fe1568fd99e3ea3bfcd40a38.tar.gz'
+          curl -fsSL --retry 3 -o repos/LFDT-web3j__web3j-2254.tar.gz 'https://github.com/LFDT-web3j/web3j/archive/4dec849543bb06e194a6e01ff846ea38f3aab9ed.tar.gz'
+          curl -fsSL --retry 3 -o repos/strimzi__strimzi-kafka-operator-12590.tar.gz 'https://github.com/strimzi/strimzi-kafka-operator/archive/c80e40359b67d56a84abd78a0804f4a315c88623.tar.gz'
+          curl -fsSL --retry 3 -o repos/apache__rocketmq-10614.tar.gz 'https://github.com/apache/rocketmq/archive/74e90f7c283d4030e4c89a35f46dec77419bcb9e.tar.gz'
+          curl -fsSL --retry 3 -o repos/apache__accumulo-5763.tar.gz 'https://github.com/apache/accumulo/archive/2e74a4cefc1e369989e8666e9ef78558749e5961.tar.gz'
+          curl -fsSL --retry 3 -o repos/strimzi__strimzi-kafka-operator-11510.tar.gz 'https://github.com/strimzi/strimzi-kafka-operator/archive/4b545403f37d7a04819698a1f14009b7d90e0a8f.tar.gz'
+          curl -fsSL --retry 3 -o repos/floci-io__floci-54.tar.gz 'https://github.com/floci-io/floci/archive/a4af506c1509d8673dc2b2d9bfd9b8d5e1784aa7.tar.gz'
+          curl -fsSL --retry 3 -o repos/OpenLiberty__open-liberty-32198.tar.gz 'https://github.com/OpenLiberty/open-liberty/archive/bd992430ee4e1c57077cb76cc35cd503b33a5be0.tar.gz'
+          curl -fsSL --retry 3 -o repos/floci-io__floci-57.tar.gz 'https://github.com/floci-io/floci/archive/a1c488994fb89d18f2907eb329b17fff0622c7bb.tar.gz'
+          curl -fsSL --retry 3 -o repos/langchain4j__langchain4j-4876.tar.gz 'https://github.com/langchain4j/langchain4j/archive/bab82daba4990e96f4518943d93514c436848995.tar.gz'
+          curl -fsSL --retry 3 -o repos/alibaba__nacos-13539.tar.gz 'https://github.com/alibaba/nacos/archive/a3ee32237a09ce9f9bf7497d09a2c61bc3850bd2.tar.gz'
+      - name: Pack
+        run: |
+          tar -czf swe-live-repos20.tar.gz repos
+          sha256sum swe-live-repos20.tar.gz > swe-live-repos20.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swe-live-repos20
+          path: |
+            swe-live-repos20.tar.gz
+            swe-live-repos20.tar.gz.sha256
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: swe-live-repos20
+          files: |
+            swe-live-repos20.tar.gz
+            swe-live-repos20.tar.gz.sha256
