@@ -1,0 +1,85 @@
+name: pull-live-java-images-v3
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view swe-live-java-images-v3 --repo ${{ github.repository }} >/dev/null 2>&1 || \
+            gh release create swe-live-java-images-v3 --repo ${{ github.repository }} --title "SWE-bench-Live Java images v3" --notes "19 images; nacos-13650 already local"
+  pull:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - prefix: 01-btraceio__btrace-895
+            image: starryzhang/sweb.eval.x86_64.btraceio_1776_btrace-895
+          - prefix: 03-btraceio__btrace-910
+            image: starryzhang/sweb.eval.x86_64.btraceio_1776_btrace-910
+          - prefix: 04-apache__rocketmq-10573
+            image: starryzhang/sweb.eval.x86_64.apache_1776_rocketmq-10573
+          - prefix: 05-AntennaPod__AntennaPod-7755
+            image: starryzhang/sweb.eval.x86_64.antennapod_1776_antennapod-7755
+          - prefix: 06-hyperledger__besu-8929
+            image: starryzhang/sweb.eval.x86_64.hyperledger_1776_besu-8929
+          - prefix: 07-LFDT-web3j__web3j-2254
+            image: starryzhang/sweb.eval.x86_64.lfdt-web3j_1776_web3j-2254
+          - prefix: 08-strimzi__strimzi-kafka-operator-12590
+            image: starryzhang/sweb.eval.x86_64.strimzi_1776_strimzi-kafka-operator-12590
+          - prefix: 09-apache__rocketmq-10614
+            image: starryzhang/sweb.eval.x86_64.apache_1776_rocketmq-10614
+          - prefix: 10-apache__accumulo-5763
+            image: starryzhang/sweb.eval.x86_64.apache_1776_accumulo-5763
+          - prefix: 11-smithy-lang__smithy-3058
+            image: starryzhang/sweb.eval.x86_64.smithy-lang_1776_smithy-3058
+          - prefix: 12-helidon-io__helidon-11407
+            image: starryzhang/sweb.eval.x86_64.helidon-io_1776_helidon-11407
+          - prefix: 13-floci-io__floci-54
+            image: starryzhang/sweb.eval.x86_64.floci-io_1776_floci-54
+          - prefix: 14-floci-io__floci-57
+            image: starryzhang/sweb.eval.x86_64.floci-io_1776_floci-57
+          - prefix: 15-micrometer-metrics__micrometer-6593
+            image: starryzhang/sweb.eval.x86_64.micrometer-metrics_1776_micrometer-6593
+          - prefix: 16-alibaba__nacos-13539
+            image: starryzhang/sweb.eval.x86_64.alibaba_1776_nacos-13539
+          - prefix: 17-checkstyle__checkstyle-19487
+            image: starryzhang/sweb.eval.x86_64.checkstyle_1776_checkstyle-19487
+          - prefix: 18-gwtproject__gwt-10153
+            image: starryzhang/sweb.eval.x86_64.gwtproject_1776_gwt-10153
+          - prefix: 19-iflytek__skillhub-253
+            image: starryzhang/sweb.eval.x86_64.iflytek_1776_skillhub-253
+          - prefix: 20-apache__paimon-8536
+            image: starryzhang/sweb.eval.x86_64.apache_1776_paimon-8536
+    steps:
+      - name: Pull and pack
+        env:
+          IMAGE: ${{ matrix.image }}
+          PREFIX: ${{ matrix.prefix }}
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$IMAGE"
+          mkdir -p out
+          docker save "$IMAGE" | gzip -1 | split -b 1900M - "out/${PREFIX}.tar.gz.part-"
+          cd out && sha256sum "${PREFIX}".tar.gz.part-* > "${PREFIX}.sha256"
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREFIX: ${{ matrix.prefix }}
+        run: |
+          set -euo pipefail
+          for f in out/${PREFIX}.tar.gz.part-* out/${PREFIX}.sha256; do
+            for i in 1 2 3; do
+              gh release upload swe-live-java-images-v3 "$f" --repo ${{ github.repository }} --clobber && break
+              sleep 10
+            done
+          done
